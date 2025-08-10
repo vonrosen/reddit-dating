@@ -26,7 +26,7 @@ public class RegistrationController {
   @Value("${reddit.subreddit.name}")
   private String subreddit;
 
-  @Value("${reddit.redirect.baseUrl}")
+  @Value("${reddit.baseUrl}")
   private String redditUrl;
 
   public RegistrationController(

@@ -97,6 +97,8 @@ public class RegistrationService {
     userEntity.setAuthToken(userAuthToken.getAccessToken());
     userEntity.setRefreshToken(userAuthToken.getRefreshToken());
     userEntity.setAuthTokenExpiresAt(userAuthToken.getExpires());
+    userEntity.setAuthTokenType(userAuthToken.getTokenType());
+    userEntity.setAuthTokenScope(userAuthToken.getScope());
     userEntity.setRegisteredAt(Instant.now());
     userRepository.save(userEntity);
     notificationService.sendRegisteredMessage(subreddit, new Author(userEntity.getUserName()));
