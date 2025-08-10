@@ -54,6 +54,13 @@ spotless {
 	}
 }
 
+tasks.named("bootRun") {
+	jvmArgs([
+			"-Xms256m",
+			"-Xmx768m",
+	])
+}
+
 tasks.named('test') {
 	useJUnitPlatform()
 }
