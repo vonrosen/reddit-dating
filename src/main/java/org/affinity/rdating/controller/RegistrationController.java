@@ -8,12 +8,16 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.io.IOException;
 import org.affinity.rdating.service.HtmlPageService;
 import org.affinity.rdating.service.RegistrationService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.data.repository.query.Param;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Registration", description = "APIs for registering users in subreddit")
@@ -28,6 +32,11 @@ public class RegistrationController {
 
   @Value("${reddit.baseUrl}")
   private String redditUrl;
+
+  @Value("${apiKey}")
+  private String configuredApiKey;
+
+  @Autowired private Environment env;
 
   public RegistrationController(
       RegistrationService registrationService, HtmlPageService htmlPageService) {
@@ -47,15 +56,24 @@ public class RegistrationController {
 
   @Operation(summary = "Add users", description = "Add new users.")
   @PostMapping("/addUsers")
-  public void addUsers() throws IOException, InterruptedException {
+  public ResponseEntity<Void> addUsers(@RequestParam("apiKey") String apiKey)
+      throws IOException, InterruptedException {
+    if (!apiKey.equals(configuredApiKey)) {
+      return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
     registrationService.addUsers(subreddit);
+    return ResponseEntity.ok().build();
   }
 
   @Operation(
       summary = "Send registration message",
       description = "Sends registration message to new users.")
   @PostMapping("/sendRegistrationMessages")
-  public void sendRegistrationMessages() {
+  public ResponseEntity<Void> sendRegistrationMessages(@RequestParam("apiKey") String apiKey) {
+    if (!apiKey.equals(configuredApiKey)) {
+      return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
     registrationService.sendRegistrationMessages(subreddit);
+    return ResponseEntity.ok().build();
   }
 }

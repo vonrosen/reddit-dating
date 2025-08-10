@@ -36,6 +36,7 @@ reddit:
     redirectUrl: ${REDDIT_REDIRECT_URL}
 
 key: ${KEY}
+apiKey: ${API_KEY}
 
 logging:
   level:

@@ -8,7 +8,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.io.IOException;
 import org.affinity.rdating.service.MatchingService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Matching", description = "APIs for matching users in subreddit")
@@ -20,6 +23,9 @@ public class MatchingController {
   @Value("${reddit.subreddit.name}")
   private String subreddit;
 
+  @Value("${apiKey}")
+  private String configuredApiKey;
+
   public MatchingController(MatchingService matchingService) {
     this.matchingService = matchingService;
   }
@@ -28,7 +34,12 @@ public class MatchingController {
       summary = "Run matching algorithm",
       description = "Triggers the matching process for the configured subreddit.")
   @PostMapping("/match")
-  public void match() throws IOException, InterruptedException {
+  public ResponseEntity<Void> match(@RequestParam("apiKey") String apiKey)
+      throws IOException, InterruptedException {
+    if (!apiKey.equals(configuredApiKey)) {
+      return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
     matchingService.match(subreddit);
+    return ResponseEntity.ok().build();
   }
 }
