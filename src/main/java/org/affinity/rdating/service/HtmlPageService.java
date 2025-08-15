@@ -47,7 +47,7 @@ public class HtmlPageService {
     sb.append("    <div class=\"container\">\n");
     sb.append("        <div class=\"phone phone-left\"></div>\n");
     sb.append("        <div class=\"phone phone-right\"></div>\n");
-    sb.append("        <div class=\"welcome-text\">Welcome to RDating</div>\n");
+    sb.append("        <div class=\"welcome-text\">Welcome to Upvote Dating</div>\n");
     sb.append("        <div class=\"heart\">💙</div>\n");
     sb.append("    </div>\n");
     sb.append("    <script>\n");
