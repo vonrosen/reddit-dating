@@ -3,7 +3,9 @@
 */
 package org.affinity.rdating.controller;
 
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.servers.Server;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.io.IOException;
 import org.affinity.rdating.service.MatchingService;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+@OpenAPIDefinition(servers = {@Server(url = "/", description = "Default Server URL")})
 @Tag(name = "Matching", description = "APIs for matching users in subreddit")
 @RestController
 public class MatchingController {
