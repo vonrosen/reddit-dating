@@ -1,5 +1,5 @@
 /*
-  Copyright 2025, RDating. All rights reserved.
+  Copyright 2025, Upvote Dating. All rights reserved.
 */
 package org.affinity.rdating.service;
 
@@ -15,7 +15,7 @@ public class HtmlPageService {
     sb.append("<head>\n");
     sb.append("    <meta charset=\"UTF-8\">\n");
     sb.append("    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n");
-    sb.append("    <title>Phone Dating Animation</title>\n");
+    sb.append("    <title>Upvote Dating</title>\n");
     sb.append("    <style>\n");
     sb.append(
         "        body { margin: 0; padding: 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }\n");
