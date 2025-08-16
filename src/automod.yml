@@ -21,14 +21,14 @@ set_locked: true
 # Example: 33 [M4F] Northeast NY - Looking for a date to the movies
 # Allowed gender/preference codes: M (Male), F (Female), O (Other).
 type: submission
-~title (regex): '^\d{1,3}\s*\[[MFO]{1,2}4[MFO]{1,2}\]\s*.+?\s*-\s*.+$'
+~title (regex): '^\d{1,3}\s\[(M4F|M4M|M4NB|F4M|F4F|F4NB|NB4M|NB4F|NB4NB)\]\s*.+?\s*-\s*.+$'
 action: remove
 action_reason: "Incorrect title format."
 comment: |
   Your post was removed due to an incorrect title format. Please ensure your title follows the format:
   `Age [YourGender4TheirGender] Location - Subject`
   Example: `33 [M4F] Northeast NY - Looking for a date to the movies`
-  Allowed gender/preference codes: M (Male), F (Female), O (Other).
+  Allowed gender/preference codes: M (Male), F (Female), NB (Non Binary).
 ---
 type: link submission
 body_shorter_than: 1
