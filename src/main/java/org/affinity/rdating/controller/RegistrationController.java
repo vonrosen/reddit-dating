@@ -61,7 +61,7 @@ public class RegistrationController {
     if (!apiKey.equals(configuredApiKey)) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-    registrationService.addUsers(subreddit);
+    registrationService.addUsers();
     return ResponseEntity.ok().build();
   }
 
@@ -73,7 +73,7 @@ public class RegistrationController {
     if (!apiKey.equals(configuredApiKey)) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-    registrationService.sendRegistrationMessages(subreddit);
+    registrationService.sendRegistrationMessages();
     return ResponseEntity.ok().build();
   }
 }

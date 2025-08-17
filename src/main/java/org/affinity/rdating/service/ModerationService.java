@@ -7,6 +7,8 @@ import java.io.IOException;
 import org.affinity.rdating.model.Post;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -14,13 +16,16 @@ public class ModerationService {
 
   private static final Logger logger = LoggerFactory.getLogger(ModerationService.class);
 
+  @Value("${reddit.subreddit.name}")
+  private String subreddit;
+
   private final PostService postService;
 
   public ModerationService(PostService postService) {
     this.postService = postService;
   }
 
-  public void removeNsfw(String subreddit) throws IOException, InterruptedException {
+  public void removeNsfw() throws IOException, InterruptedException {
     postService.getPostsFromRedditNewestFirst(subreddit).stream()
         .filter(Post::isNSFW)
         .forEach(
@@ -33,7 +38,8 @@ public class ModerationService {
             });
   }
 
-  public void removeDuplicates(String subreddit) throws IOException, InterruptedException {
+  @Scheduled(cron = "0 2 */2 * * *") // every 2 hours
+  public void removeDuplicates() throws IOException, InterruptedException {
     postService
         .getDuplicatePosts(subreddit)
         .forEach(

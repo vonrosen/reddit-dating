@@ -18,9 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class ModerationController {
 
-  @Value("${reddit.subreddit.name}")
-  private String subreddit;
-
   @Value("${apiKey}")
   private String configuredApiKey;
 
@@ -37,7 +34,7 @@ public class ModerationController {
     if (!apiKey.equals(configuredApiKey)) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-    moderationService.removeNsfw(subreddit);
+    moderationService.removeNsfw();
     return ResponseEntity.ok().build();
   }
 
@@ -48,7 +45,7 @@ public class ModerationController {
     if (!apiKey.equals(configuredApiKey)) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-    moderationService.removeDuplicates(subreddit);
+    moderationService.removeDuplicates();
     return ResponseEntity.ok().build();
   }
 }

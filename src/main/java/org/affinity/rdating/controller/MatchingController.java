@@ -23,9 +23,6 @@ public class MatchingController {
 
   private final MatchingService matchingService;
 
-  @Value("${reddit.subreddit.name}")
-  private String subreddit;
-
   @Value("${apiKey}")
   private String configuredApiKey;
 
@@ -42,7 +39,7 @@ public class MatchingController {
     if (!apiKey.equals(configuredApiKey)) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-    matchingService.match(subreddit);
+    matchingService.match();
     return ResponseEntity.ok().build();
   }
 }

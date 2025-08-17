@@ -12,11 +12,16 @@ import org.affinity.rdating.model.*;
 import org.affinity.rdating.util.Graph;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 @Service
 public class MatchingService {
   private static final Logger logger = LoggerFactory.getLogger(MatchingService.class);
+
+  @Value("${reddit.subreddit.name}")
+  private String subreddit;
 
   private final MatchRepository matchRepository;
   private final UpVoteService upVoteService;
@@ -34,7 +39,8 @@ public class MatchingService {
     this.userRepository = userRepository;
   }
 
-  public void match(String subreddit) throws IOException, InterruptedException {
+  @Scheduled(cron = "0 0 */2 * * *") // every 2 hours
+  public void match() throws IOException, InterruptedException {
     List<Post> posts =
         userRepository.findByRegisteredAtIsNotNull().stream()
             .map(UserEntity::getPost)

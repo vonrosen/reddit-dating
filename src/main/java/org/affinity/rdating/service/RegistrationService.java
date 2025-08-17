@@ -19,6 +19,8 @@ import org.affinity.rdating.model.Post;
 import org.affinity.rdating.util.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -30,6 +32,9 @@ public class RegistrationService {
   private final PostRepository postRepository;
   private final NotificationService notificationService;
   private final RedditClient redditClient;
+
+  @Value("${reddit.subreddit.name}")
+  private String subreddit;
 
   public RegistrationService(
       PostService postService,
@@ -44,7 +49,8 @@ public class RegistrationService {
     this.redditClient = redditClient;
   }
 
-  public void addUsers(String subreddit) throws IOException, InterruptedException {
+  @Scheduled(cron = "0 */5 * * * *") // every 5 minutes starting at the beginning of the hour
+  public void addUsers() throws IOException, InterruptedException {
     Set<Post> posts =
         postService.getPostsFromRedditNewestFirst(subreddit).stream()
             .filter(CollectionUtils.distinctByKey(Post::author))
@@ -69,7 +75,8 @@ public class RegistrationService {
             });
   }
 
-  public void sendRegistrationMessages(String subreddit) {
+  @Scheduled(cron = "0 3/5 * * * *") // every 5 minutes starting at the third minute of the hour
+  public void sendRegistrationMessages() {
     userRepository
         .findByRegistrationMessageSentAtIsNull()
         .forEach(
