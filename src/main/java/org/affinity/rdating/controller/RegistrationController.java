@@ -50,7 +50,7 @@ public class RegistrationController {
       throws IOException, InterruptedException {
     registrationService.register(subreddit, state, code);
     String html =
-        htmlPageService.getWelcomeScreenHtml2(String.format("%s/r/%s", redditUrl, subreddit));
+        htmlPageService.getWelcomeScreenHtml(String.format("%s/r/%s", redditUrl, subreddit));
     return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).body(html);
   }
 
