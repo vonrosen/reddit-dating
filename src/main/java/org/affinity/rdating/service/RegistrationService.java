@@ -58,14 +58,32 @@ public class RegistrationService {
             .filter(CollectionUtils.distinctByKey(Post::author))
             .collect(Collectors.toSet());
     logger.info("Fetched {} posts from subreddit: {}", posts.size(), subreddit);
-    Map<Author, UserEntity> authorToUser =
+    Map<Author, UserEntity> authorToUserDb =
         userRepository.findAll().stream()
             .collect(
                 Collectors.toMap(
                     userEntity -> new Author(userEntity.getUserName()), Function.identity()));
-    logger.info("Fetched {} users", authorToUser.size());
+    logger.info("Fetched {} users from db", authorToUserDb.size());
+    // handle user deleting old post and adding a new one
     posts.stream()
-        .filter(post -> !authorToUser.containsKey(post.author()))
+        .filter(post -> authorToUserDb.containsKey(post.author()))
+        .filter(
+            post -> !post.id().id().equals(authorToUserDb.get(post.author()).getPost().getPostId()))
+        .forEach(
+            post -> {
+              logger.info(
+                  "Updating post for user: {} to new post id {}",
+                  post.author().username(),
+                  post.id().id());
+              PostEntity postEntity = authorToUserDb.get(post.author()).getPost();
+              postEntity.setPostId(post.id().id());
+              postEntity.setTitle(post.title());
+              postEntity.setPermalink(post.permaLink());
+              postEntity.setUpdatedAt(Instant.now());
+              postRepository.save(postEntity);
+            });
+    posts.stream()
+        .filter(post -> !authorToUserDb.containsKey(post.author()))
         .forEach(
             post -> {
               UserEntity userEntity = new UserEntity(post.author().username());
