@@ -3,6 +3,7 @@
 */
 package org.affinity.rdating.service;
 
+import jakarta.transaction.Transactional;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.*;
@@ -49,6 +50,7 @@ public class RegistrationService {
     this.redditClient = redditClient;
   }
 
+  @Transactional
   @Scheduled(cron = "0 */5 * * * *") // every 5 minutes starting at the beginning of the hour
   public void addUsers() throws IOException, InterruptedException {
     Set<Post> posts =
@@ -67,7 +69,6 @@ public class RegistrationService {
         .forEach(
             post -> {
               UserEntity userEntity = new UserEntity(post.author().username());
-              userRepository.save(userEntity);
               PostEntity postEntity =
                   new PostEntity(userEntity, post.id().id(), post.title(), post.permaLink());
               postRepository.save(postEntity);
