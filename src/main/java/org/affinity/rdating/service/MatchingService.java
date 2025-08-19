@@ -133,9 +133,14 @@ public class MatchingService {
   }
 
   private void addEdgesFromUpVotes(
-      String subreddit, Post post, Map<Author, List<Post>> authorToPosts, Graph<Post> graph)
-      throws IOException, InterruptedException {
-    List<Upvote> upvotes = upVoteService.getUpvotes(post.author(), subreddit).stream().toList();
+      String subreddit, Post post, Map<Author, List<Post>> authorToPosts, Graph<Post> graph) {
+    List<Upvote> upvotes;
+    try {
+      upvotes = upVoteService.getUpvotes(post.author(), subreddit).stream().toList();
+    } catch (Exception e) {
+      logger.error("Error fetching upvotes for post: {}", post.id(), e);
+      return;
+    }
     logger.info("Fetched {} upvotes for author: {}", upvotes.size(), post.author().username());
     for (Upvote upvote : upvotes) {
       List<Post> posts = authorToPosts.get(upvote.author());
