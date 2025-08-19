@@ -23,6 +23,7 @@ import org.affinity.rdating.model.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -81,6 +82,7 @@ public class RedditClient {
             .build();
     HttpResponse<String> response =
         httpClient.send(userRequest, HttpResponse.BodyHandlers.ofString());
+    checkAndLogError(response);
     RedditPostListing redditPostListing = gson.fromJson(response.body(), RedditPostListing.class);
     List<Post> posts = new ArrayList<>();
     for (RedditPostListing.Child child : redditPostListing.data.children) {
@@ -111,7 +113,7 @@ public class RedditClient {
             .header("Authorization", "Bearer " + authToken.getAccessToken())
             .POST(HttpRequest.BodyPublishers.ofString(postBody))
             .build();
-    httpClient.send(userRequest, HttpResponse.BodyHandlers.ofString());
+    checkAndLogError(httpClient.send(userRequest, HttpResponse.BodyHandlers.ofString()));
   }
 
   @CounterEnabled
@@ -130,7 +132,7 @@ public class RedditClient {
             .build();
     HttpResponse<String> response =
         httpClient.send(userRequest, HttpResponse.BodyHandlers.ofString());
-    logger.info("Attempted to remove post {}: Response code {}", postId, response.statusCode());
+    checkAndLogError(response);
   }
 
   @CounterEnabled
@@ -156,6 +158,7 @@ public class RedditClient {
             .build();
     HttpResponse<String> response =
         httpClient.send(userRequest, HttpResponse.BodyHandlers.ofString());
+    checkAndLogError(response);
     RedditUpvoteListing redditUpvoteListing =
         gson.fromJson(response.body(), RedditUpvoteListing.class);
     List<Upvote> upvotes = new ArrayList<>();
@@ -193,6 +196,7 @@ public class RedditClient {
             .build();
 
     HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+    checkAndLogError(response);
     String responseBody = response.body();
     JsonNode jsonNode = new ObjectMapper().readTree(responseBody);
     String accessToken = jsonNode.get("access_token").asText();
@@ -231,6 +235,7 @@ public class RedditClient {
             .build();
 
     HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+    checkAndLogError(response);
     String responseBody = response.body();
     JsonNode jsonNode = new ObjectMapper().readTree(responseBody);
     String accessToken = jsonNode.get("access_token").asText();
@@ -271,10 +276,18 @@ public class RedditClient {
             .build();
 
     HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+    checkAndLogError(response);
     String responseBody = response.body();
     JsonNode jsonNode = new ObjectMapper().readTree(responseBody);
     String accessToken = jsonNode.get("access_token").asText();
     DecodedJWT jwt = JWT.decode(accessToken);
     return new AuthToken(accessToken, jwt.getExpiresAtAsInstant());
+  }
+
+  private void checkAndLogError(HttpResponse<String> response) {
+    if (response.statusCode() != HttpStatus.OK.value()) {
+      logger.error(
+          "Error response from Reddit API: {}, {}", response.statusCode(), response.body());
+    }
   }
 }
