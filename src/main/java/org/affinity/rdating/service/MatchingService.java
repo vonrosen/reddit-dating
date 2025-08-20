@@ -138,7 +138,8 @@ public class MatchingService {
     try {
       upvotes = upVoteService.getUpvotes(post.author(), subreddit).stream().toList();
     } catch (Exception e) {
-      logger.error("Error fetching upvotes for post: {}", post.id(), e);
+      logger.error(
+          "Error fetching upvotes for post: {} author: {}", post.id(), post.author().username(), e);
       return;
     }
     logger.info("Fetched {} upvotes for author: {}", upvotes.size(), post.author().username());
