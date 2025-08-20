@@ -123,8 +123,7 @@ public class MatchingService {
   }
 
   private Graph<Post> buildGraph(
-      String subreddit, List<Post> posts, Map<Author, List<Post>> authorToPosts)
-      throws IOException, InterruptedException {
+      String subreddit, List<Post> posts, Map<Author, List<Post>> authorToPosts) {
     Graph<Post> graph = new Graph<>();
     for (Post post : posts) {
       addEdgesFromUpVotes(subreddit, post, authorToPosts, graph);
