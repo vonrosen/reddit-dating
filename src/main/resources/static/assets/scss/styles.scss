@@ -134,22 +134,22 @@ img{
         background-size: cover;
         background-position: center;
 
-        &-img1{
-            background-image: url('/assets/img/imgm1.png');
-            z-index: var(--z-normal);
-        }
-        &-img2{
-            background-image: url('/assets/img/imgm2.png');
-            z-index: var(--z-tooltip);
-        }
-        &-img3{
-            background-image: url('/assets/img/imgm3.png');
-            z-index: var(--z-fixed);
-        }
-        &-img4{
-            background-image: url('/assets/img/imgm4.png');
-            z-index: var(--z-fixed);
-        }
+        //&-img1{
+        //    background-image: url('/assets/img/imgm1.png');
+        //    z-index: var(--z-normal);
+        //}
+        //&-img2{
+        //    background-image: url('/assets/img/imgm2.png');
+        //    z-index: var(--z-tooltip);
+        //}
+        //&-img3{
+        //    background-image: url('/assets/img/imgm3.png');
+        //    z-index: var(--z-fixed);
+        //}
+        //&-img4{
+        //    background-image: url('/assets/img/imgm4.png');
+        //    z-index: var(--z-fixed);
+        //}
     }
 
     &__title,&__subtitle{
