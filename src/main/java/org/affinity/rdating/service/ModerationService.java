@@ -38,7 +38,7 @@ public class ModerationService {
             });
   }
 
-  @Scheduled(cron = "0 2 */2 * * *") // every 2 hours
+  @Scheduled(cron = "0 32 */2 * * *") // every 2 hours
   public void removeDuplicates() throws IOException, InterruptedException {
     postService
         .getDuplicatePosts(subreddit)
