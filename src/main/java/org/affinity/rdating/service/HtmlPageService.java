@@ -24,7 +24,7 @@ public class HtmlPageService {
             + "<div class=\"container\">\n"
             + "    <div class=\"phone phone-left\"></div>\n"
             + "    <div class=\"phone phone-right\"></div>\n"
-            + "    <div class=\"welcome-text\">Welcome to RDating</div>\n"
+            + "    <div class=\"welcome-text\">Welcome to Upvote Dating</div>\n"
             + "    <div class=\"heart\">❤️</div>\n"
             + "</div>\n"
             + "<script>\n"
