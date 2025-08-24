@@ -29,19 +29,24 @@ gsap.to('.home__title', {
     y: 0,
     // ease:'expo.out',
     ease:'none',
-    // onComplete: function() {
-    //     gsap.to('.home__title', {color: '#333', duration: 0.5});
-    // }
+    onComplete: function() {
+        // Ensure text stays visible on mobile devices
+        document.querySelector('.home__title').style.opacity = '1';
+        document.querySelector('.home__title').style.visibility = 'visible';
+    }
 });
 gsap.to('.home__subtitle', {
     opacity:1,
     duration: 2,
     delay: 0.5,
     y: 0,
+    // ease:'expo.out',
     ease:'none',
-    // onComplete: function() {
-    //     gsap.to('.home__subtitle', {color: '#333', duration: 0.5});
-    // }
+    onComplete: function() {
+        // Ensure text stays visible on mobile devices
+        document.querySelector('.home__subtitle').style.opacity = '1';
+        document.querySelector('.home__subtitle').style.visibility = 'visible';
+    }
 });
 
 /*Scroll*/
