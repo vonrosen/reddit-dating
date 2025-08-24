@@ -27,8 +27,8 @@ gsap.to('.home__title', {
     duration: 2,
     delay: 0.3,
     y: 0,
-    // ease:'expo.out',
-    ease:'none',
+    ease:'expo.out',
+    // ease:'none',
     onComplete: function() {
         // Ensure text stays visible on mobile devices
         document.querySelector('.home__title').style.opacity = '1';
@@ -40,8 +40,8 @@ gsap.to('.home__subtitle', {
     duration: 2,
     delay: 0.5,
     y: 0,
-    // ease:'expo.out',
-    ease:'none',
+    ease:'expo.out',
+    // ease:'none',
     onComplete: function() {
         // Ensure text stays visible on mobile devices
         document.querySelector('.home__subtitle').style.opacity = '1';
@@ -50,7 +50,7 @@ gsap.to('.home__subtitle', {
 });
 
 /*Scroll*/
-gsap.from('.home__scroll', {opacity:0, duration: 3, delay: 1.5, y: 25, ease:'expo.out'});
+gsap.from('.home__scroll', {opacity:0, duration: 3, delay: 1.5, ease:'expo.out'});
 
 
 /*====== SCROLL REVEAL SECTION ======*/
@@ -60,7 +60,4 @@ const sr = ScrollReveal({
 });
 
 /*Data*/
-sr.reveal('.section__data',{origin: 'left',distance: '70px'});
-
-/*Imgs*/
-sr.reveal('.section__img',{origin: 'left',distance: '90px',delay: 200});
+sr.reveal('.section__data',{origin: 'left',distance: '70px'}); 
