@@ -25,6 +25,6 @@ public class AuthToken {
   }
 
   public boolean expired() {
-    return expires.isBefore(Instant.now().minusSeconds(BUFFER_BEFORE_EXPIRATION_SECONDS));
+    return expires.isBefore(Instant.now().plusSeconds(BUFFER_BEFORE_EXPIRATION_SECONDS));
   }
 }
