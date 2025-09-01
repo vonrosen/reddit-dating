@@ -76,6 +76,27 @@
             line-height: 1.4;
             max-width: 600px;
             margin: 0 auto;
+            margin-bottom: 2rem;
+        }
+
+        .signup-link {
+            display: inline-block;
+            background: #ff4500;
+            color: white;
+            text-decoration: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 69, 0, 0.3);
+            margin-top: 1rem;
+        }
+
+        .signup-link:hover {
+            background: #e03d00;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 69, 0, 0.4);
         }
 
         .background-layer {
@@ -99,6 +120,10 @@
             .subtitle {
                 font-size: clamp(0.9rem, 4vw, 1.2rem);
                 padding: 0 20px;
+            }
+            .signup-link {
+                padding: 0.8rem 1.5rem;
+                font-size: clamp(0.9rem, 3vw, 1.1rem);
             }
         }
 
@@ -244,6 +269,7 @@
         <div class="text-content">
             <h1 class="main-title">Upvote Dating</h1>
             <p class="subtitle">Date using Reddit by upvoting dating profiles you like. You'll be matched if they upvote you.</p>
+            <a href="https://www.reddit.com/r/bayareaupvotedating/" target="_blank" class="signup-link">Sign Up For Free Today</a>
         </div>
     </div>
 </div>
