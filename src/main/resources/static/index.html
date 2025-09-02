@@ -307,14 +307,19 @@
             accentLayer.style.transform = `translateY(${scrolled * 0.3}px)`;
         }
 
-        // Text fade out effect as user scrolls down
+        // Text fade out/in effect as user scrolls
         if (textLayer) {
             const fadeOutStart = 100; // Start fading when scrolled 100px
             const fadeOutEnd = 300;   // Completely faded at 300px
+
             if (scrolled > fadeOutStart) {
                 const opacity = Math.max(0, 1 - (scrolled - fadeOutStart) / (fadeOutEnd - fadeOutStart));
                 textLayer.style.opacity = opacity;
                 textLayer.style.transform = `translateY(${scrolled * 0.2}px)`;
+            } else {
+                // Reset to full opacity and original position when scrolled back to top
+                textLayer.style.opacity = 1;
+                textLayer.style.transform = `translateY(0px)`;
             }
         }
 
