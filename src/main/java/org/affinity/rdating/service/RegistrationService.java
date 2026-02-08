@@ -58,12 +58,14 @@ public class RegistrationService {
             .filter(CollectionUtils.distinctByKey(Post::author))
             .collect(Collectors.toSet());
     logger.info("Fetched {} posts from subreddit: {}", posts.size(), subreddit);
+    Set<String> postUserNames =
+        posts.stream().map(post -> post.author().username()).collect(Collectors.toSet());
     Map<Author, UserEntity> authorToUserDb =
-        userRepository.findAll().stream()
+        userRepository.findByUserNameInWithPosts(postUserNames).stream()
             .collect(
                 Collectors.toMap(
                     userEntity -> new Author(userEntity.getUserName()), Function.identity()));
-    logger.info("Fetched {} users from db", authorToUserDb.size());
+    logger.info("Fetched {} existing users from db", authorToUserDb.size());
     // handle user deleting old post and adding a new one
     posts.stream()
         .filter(post -> authorToUserDb.containsKey(post.author()))

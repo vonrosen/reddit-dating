@@ -3,25 +3,24 @@
 */
 package org.affinity.rdating.util;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class Graph<T> {
 
+  private static final List<?> EMPTY = Collections.emptyList();
   private final Map<T, List<T>> adjacencyList = new HashMap<>();
 
   public void addEdge(T from, T to) {
-    adjacencyList.putIfAbsent(from, new ArrayList<>());
-    adjacencyList.get(from).add(to);
+    adjacencyList.computeIfAbsent(from, k -> new ArrayList<>()).add(to);
   }
 
+  @SuppressWarnings("unchecked")
   public List<T> edges(T value) {
-    return adjacencyList.getOrDefault(value, new ArrayList<>());
+    List<T> edges = adjacencyList.get(value);
+    return edges != null ? edges : (List<T>) EMPTY;
   }
 
-  public List<T> vertices() {
-    return new ArrayList<>(adjacencyList.keySet());
+  public Set<T> vertices() {
+    return adjacencyList.keySet();
   }
 }

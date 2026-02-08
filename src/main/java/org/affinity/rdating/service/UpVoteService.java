@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class UpVoteService {
 
+  private static final int MAX_PAGES = 10;
+
   private final RedditClient redditClient;
   private final AuthorizationService authorizationService;
 
@@ -27,6 +29,7 @@ public class UpVoteService {
     UserAuthToken userAuthToken = authorizationService.getUserAuthToken(author);
     List<Upvote> upvotes = new ArrayList<>();
     String after = null;
+    int page = 0;
     do {
       UpvotesAndAfter upvotesAndAfter = redditClient.getUpvotes(userAuthToken, after, 100);
       upvotesAndAfter.upvotes().stream()
@@ -34,7 +37,8 @@ public class UpVoteService {
           .filter(upvote -> !upvote.author().equals(author))
           .forEach(upvotes::add);
       after = upvotesAndAfter.after();
-    } while (after != null);
+      page++;
+    } while (after != null && page < MAX_PAGES);
     return upvotes;
   }
 }
