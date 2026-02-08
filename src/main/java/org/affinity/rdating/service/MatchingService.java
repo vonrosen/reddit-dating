@@ -6,6 +6,7 @@ package org.affinity.rdating.service;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.*;
+import java.util.concurrent.*;
 import java.util.stream.Collectors;
 import org.affinity.rdating.entity.*;
 import org.affinity.rdating.model.*;
@@ -42,7 +43,7 @@ public class MatchingService {
   @Scheduled(cron = "0 0 */2 * * *") // every 2 hours
   public void match() throws IOException, InterruptedException {
     List<Post> posts =
-        userRepository.findByRegisteredAtIsNotNull().stream()
+        userRepository.findRegisteredUsersWithPosts().stream()
             .map(UserEntity::getPost)
             .map(PostEntity::toPost)
             .toList();
@@ -75,24 +76,19 @@ public class MatchingService {
   }
 
   private void removeExistingMatches(Set<Match> existingMatches) {
-    matchRepository
-        .findAll()
-        .forEach(
-            matchEntity -> {
-              boolean exists =
-                  existingMatches.remove(
-                      new Match(
-                          new Post(
-                              new PostId(""), "", "", new Author(matchEntity.getUser1()), false),
-                          new Post(
-                              new PostId(""), "", "", new Author(matchEntity.getUser2()), false)));
-              if (exists) {
-                logger.info(
-                    "Users have already been matched: {} and {}",
-                    matchEntity.getUser1(),
-                    matchEntity.getUser2());
-              }
-            });
+    Set<String> existingPairs = matchRepository.findAllUserPairs();
+    existingMatches.removeIf(
+        match -> {
+          String key = match.post1().author().username() + "|" + match.post2().author().username();
+          boolean exists = existingPairs.contains(key);
+          if (exists) {
+            logger.info(
+                "Users have already been matched: {} and {}",
+                match.post1().author().username(),
+                match.post2().author().username());
+          }
+          return exists;
+        });
   }
 
   private Set<Match> findMatches(Graph<Post> graph) {
@@ -100,10 +96,17 @@ public class MatchingService {
     for (Post post : graph.vertices()) {
       Set<Post> postMatches = match(post, graph);
       postMatches.remove(post);
-      for (Post match : postMatches) {
-        List<Post> sorted = new ArrayList<>(Arrays.asList(post, match));
-        sorted = sorted.stream().sorted().toList();
-        matches.add(new Match(sorted.getFirst(), sorted.getLast()));
+      for (Post matchedPost : postMatches) {
+        Post first;
+        Post second;
+        if (post.compareTo(matchedPost) <= 0) {
+          first = post;
+          second = matchedPost;
+        } else {
+          first = matchedPost;
+          second = post;
+        }
+        matches.add(new Match(first, second));
       }
     }
     return matches;
@@ -125,17 +128,65 @@ public class MatchingService {
   private Graph<Post> buildGraph(
       String subreddit, List<Post> posts, Map<Author, List<Post>> authorToPosts) {
     Graph<Post> graph = new Graph<>();
-    for (Post post : posts) {
-      addEdgesFromUpVotes(subreddit, post, authorToPosts, graph);
+    int threadCount = Math.min(posts.size(), Runtime.getRuntime().availableProcessors());
+    if (threadCount <= 1) {
+      for (Post post : posts) {
+        addEdgesFromUpVotes(subreddit, post, authorToPosts, graph);
+      }
+      return graph;
+    }
+    ExecutorService executor = Executors.newFixedThreadPool(threadCount);
+    try {
+      List<Future<List<Map.Entry<Post, Post>>>> futures = new ArrayList<>();
+      for (Post post : posts) {
+        futures.add(executor.submit(() -> collectEdgesFromUpVotes(subreddit, post, authorToPosts)));
+      }
+      for (Future<List<Map.Entry<Post, Post>>> future : futures) {
+        try {
+          List<Map.Entry<Post, Post>> edges = future.get();
+          for (Map.Entry<Post, Post> edge : edges) {
+            graph.addEdge(edge.getKey(), edge.getValue());
+          }
+        } catch (ExecutionException e) {
+          logger.error("Error collecting edges", e.getCause());
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          logger.error("Interrupted while collecting edges", e);
+          break;
+        }
+      }
+    } finally {
+      executor.shutdown();
     }
     return graph;
+  }
+
+  private List<Map.Entry<Post, Post>> collectEdgesFromUpVotes(
+      String subreddit, Post post, Map<Author, List<Post>> authorToPosts) {
+    List<Upvote> upvotes;
+    try {
+      upvotes = upVoteService.getUpvotes(post.author(), subreddit);
+    } catch (Exception e) {
+      logger.error(
+          "Error fetching upvotes for post: {} author: {}", post.id(), post.author().username(), e);
+      return Collections.emptyList();
+    }
+    logger.info("Fetched {} upvotes for author: {}", upvotes.size(), post.author().username());
+    List<Map.Entry<Post, Post>> edges = new ArrayList<>();
+    for (Upvote upvote : upvotes) {
+      List<Post> posts = authorToPosts.get(upvote.author());
+      if (posts != null) {
+        edges.add(Map.entry(post, posts.getFirst()));
+      }
+    }
+    return edges;
   }
 
   private void addEdgesFromUpVotes(
       String subreddit, Post post, Map<Author, List<Post>> authorToPosts, Graph<Post> graph) {
     List<Upvote> upvotes;
     try {
-      upvotes = upVoteService.getUpvotes(post.author(), subreddit).stream().toList();
+      upvotes = upVoteService.getUpvotes(post.author(), subreddit);
     } catch (Exception e) {
       logger.error(
           "Error fetching upvotes for post: {} author: {}", post.id(), post.author().username(), e);
